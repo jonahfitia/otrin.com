@@ -21,18 +21,21 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import HistoryIcon from '@mui/icons-material/History';
 import SettingsIcon from '@mui/icons-material/Settings';
+import InsertChartIcon from '@mui/icons-material/InsertChart';
 import theme from './theme';
 import Dashboard from './components/Dashboard';
 import TransactionEntry from './pages/TransactionEntry';
 import HistoryPage from './pages/HistoryPage';
+import TitheReportPage from './pages/TitheReportPage';
 import SettingsPage from './pages/SettingsPage';
 
-type PageId = 'dashboard' | 'entry' | 'history' | 'settings';
+type PageId = 'dashboard' | 'entry' | 'history' | 'report' | 'settings' | 'god';
 
 const NAV_ITEMS: { id: PageId; label: string; icon: React.ReactElement }[] = [
   { id: 'dashboard', label: 'Tableau de bord', icon: <DashboardIcon /> },
   { id: 'entry', label: 'Nouvelle', icon: <AddCircleOutlineIcon /> },
   { id: 'history', label: 'Historique', icon: <HistoryIcon /> },
+  { id: 'report', label: 'Rapport dîmes', icon: <InsertChartIcon /> },
   { id: 'settings', label: 'Paramètres', icon: <SettingsIcon /> },
 ];
 
@@ -110,6 +113,7 @@ export default function App() {
               {page === 'dashboard' && <Dashboard refreshKey={refreshKey} />}
               {page === 'entry' && <TransactionEntry onSuccess={handleEntrySuccess} />}
               {page === 'history' && <HistoryPage />}
+              {page === 'report' && <TitheReportPage />}
               {page === 'settings' && <SettingsPage />}
             </Container>
           </Box>

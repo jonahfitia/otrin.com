@@ -12,6 +12,7 @@ import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import EditIcon from '@mui/icons-material/Edit';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import { supabase } from '../supabase';
@@ -21,6 +22,7 @@ import ConfirmDialog from './ConfirmDialog';
 interface TransactionListProps {
   transactions: Transaction[];
   onDelete: () => void;
+  onEdit: (transaction: Transaction) => void;
   balanceMap?: Record<string, number>;
 }
 
@@ -28,11 +30,15 @@ function formatAmount(n: number) {
   return new Intl.NumberFormat('fr-MG').format(n) + ' Ar';
 }
 
+const JOURS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+const MOIS = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
+
 function formatDate(d: string) {
-  return new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const date = new Date(d);
+  return `${JOURS[date.getDay()]} ${date.getDate()} ${MOIS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-export default function TransactionList({ transactions, onDelete, balanceMap }: TransactionListProps) {
+export default function TransactionList({ transactions, onDelete, onEdit, balanceMap }: TransactionListProps) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [prevCount, setPrevCount] = useState(transactions.length);
@@ -145,6 +151,15 @@ export default function TransactionList({ transactions, onDelete, balanceMap }: 
                 </Typography>
               </TableCell>
               <TableCell align="center">
+                <Tooltip title="Modifier">
+                  <IconButton
+                    size="small"
+                    color="primary"
+                    onClick={e => { e.stopPropagation(); onEdit(t); }}
+                  >
+                    <EditIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
                 <Tooltip title="Supprimer">
                   <IconButton
                     size="small"
