@@ -16,6 +16,35 @@ export async function isIconColumnEnabled(): Promise<boolean> {
 
 export type TransactionType = 'entree' | 'sortie';
 
+export type TransactionFilter = {
+  mode?: 'month' | 'year' | 'range' | 'all';
+  selectedYear?: number;
+  selectedMonth?: number;
+  rangeStart?: string;
+  rangeEnd?: string;
+  reloadKey?: number;
+};
+
+export async function getTransactions(filter: TransactionFilter = {}): Promise<Transaction[]> {
+  let query = supabase
+    .from('transactions')
+    .select('*, categories(id,type,name), designations(id,category_id,name)')
+    .order('transaction_date', { ascending: false });
+
+  if (filter.mode === 'month' && filter.selectedYear !== undefined && filter.selectedMonth !== undefined) {
+    const start = new Date(filter.selectedYear, filter.selectedMonth, 1).toISOString().split('T')[0];
+    const end = new Date(filter.selectedYear, filter.selectedMonth + 1, 0).toISOString().split('T')[0];
+    query = query.gte('transaction_date', start).lte('transaction_date', end);
+  } else if (filter.mode === 'year' && filter.selectedYear !== undefined) {
+    query = query.gte('transaction_date', `${filter.selectedYear}-01-01`).lte('transaction_date', `${filter.selectedYear}-12-31`);
+  } else if (filter.mode === 'range' && filter.rangeStart && filter.rangeEnd) {
+    query = query.gte('transaction_date', filter.rangeStart).lte('transaction_date', filter.rangeEnd);
+  }
+
+  const { data } = await query;
+  return (data as Transaction[]) ?? [];
+}
+
 export interface Category {
   id: string;
   type: TransactionType;
